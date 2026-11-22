@@ -1,33 +1,52 @@
-# AI Agents – Weather, Google Search and Math Agents
+# AI Agents – Multi-Tool Agent (Weather, Google Search, Calculator)
 
-Three small AI agents built with **Python** and **LangChain**. In each one, an LLM
-decides on its own **when to call a tool**, then answers in natural language.
+AI agents built with **Python** and **LangChain**. An LLM decides on its own **which
+tool to call** for each question, then answers in natural language.
 
-| Agent | What it does | Tools |
-|---|---|---|
-| **Weather Agent** (`weather_agent.py`) | Answers weather questions for any city with live temperature, humidity and wind speed | Custom `get_weather(city)` tool using the Open-Meteo geocoding and forecast REST APIs |
-| **Search Agent** (`search_agent.py`) | Answers any question with up-to-date information from Google, and remembers earlier messages in the chat | Google Search (Serper API) + conversation memory (LangGraph `MemorySaver`) |
-| **Math Agent** (`math_agent.py`) | Solves multi-step calculations such as "what is 2 + 30 × 10?" by always using tools instead of guessing | `add_numbers`, `multiply_numbers` |
+## ⭐ Main agent: `multi_tool_agent.py`
+
+One agent with **four tools** and **conversation memory**:
+
+| Tool | Used for |
+|---|---|
+| `get_weather(city)` | Live temperature, humidity and wind speed for any city (Open-Meteo REST APIs) |
+| `google_search(query)` | Up-to-date information from Google (Serper API) |
+| `add_numbers(a, b)` | Addition |
+| `multiply_numbers(a, b)` | Multiplication |
+
+The agent picks the right tool for each question and can use **several tools for one
+question**, for example *"What's the weather in Hyderabad and what is 25 × 4?"*.
+It also remembers earlier messages in the same chat (LangGraph `MemorySaver`
+checkpointer with a `thread_id`).
+
+## Single-purpose agents (learning steps)
+
+| File | Agent |
+|---|---|
+| `weather_agent.py` | Weather agent with the `get_weather` tool (Google Gemini) |
+| `search_agent.py` | Google Search agent with conversation memory (Groq) |
+| `math_agent.py` | Math agent that always uses calculator tools (GPT-4o-mini via OpenRouter) |
 
 ## How it works
 
 ```
-User question → LLM agent → decides: answer directly OR call a tool
+User question → LLM agent → decides: answer directly OR call one or more tools
                                ↓
-              tool result (weather data / search results / sum)
+        tool results (weather data / search results / calculations)
                                ↓
                      LLM writes the final answer
 ```
 
 Each tool is a Python function turned into a LangChain tool with the `@tool`
-decorator. Its docstring tells the LLM what the tool does and which arguments it needs.
+decorator (see `tools.py`). Its docstring tells the LLM what the tool does and
+which arguments it needs.
 
 ## Tech stack
 
 - **Python**
 - **LangChain** – `create_agent`, `@tool`
-- **LangGraph** – memory checkpointer (search agent)
-- **LLMs** – Google Gemini (weather), a Groq-hosted model (search), GPT-4o-mini via OpenRouter (math)
+- **LangGraph** – memory checkpointer
+- **LLMs** – Groq-hosted model, Google Gemini, GPT-4o-mini (OpenRouter)
 - **REST APIs** – Open-Meteo (weather), Serper (Google search)
 
 ## Setup
@@ -46,16 +65,19 @@ listed in `.gitignore`, so keys are never committed.
 ## Run
 
 ```bash
+python multi_tool_agent.py   # main agent - type quit / exit / bye to stop
 python weather_agent.py
-python search_agent.py      # type quit / exit / bye to stop
+python search_agent.py
 python math_agent.py
 ```
 
-## Example questions
+## Try these questions
 
-- *Weather:* "What is the current temperature in Hyderabad?"
-- *Search:* "What are the latest updates in AI this week?" then "Tell me more about the first one" (memory)
-- *Math:* "What is 2 + 30 * 10?"
+- "What is the current temperature in Hyderabad?"
+- "What is 12 * 8 + 5?"
+- "What are the latest updates in AI this week?"
+- "What's the weather in London, and what is 25 * 4?"  ← uses two tools
+- "And what about Mumbai?"  ← uses memory of the previous question
 
 ## Author
 
