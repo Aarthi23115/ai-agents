@@ -11,3 +11,6 @@ env/
 # PDFs uploaded in the RAG app
 doc_files/
 *.pdf
+
+# Local TaskBot database
+*.db

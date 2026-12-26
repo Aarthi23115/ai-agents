@@ -34,6 +34,24 @@ It also remembers earlier questions in the same chat. Uploaded PDFs stay in a lo
 `doc_files/` folder, which git ignores; their text is sent to the embedding and LLM
 APIs to answer questions.
 
+## TaskBot (SQL agent): `sql_agent.py`
+
+A **Streamlit** app that answers questions about tasks in plain English. The agent looks
+at the tables, writes a SQL query, runs it on a **SQLite** database and explains the result.
+
+- **Read-only by design:** a SQLite authorizer allows only read operations in the query
+  tool, so the AI cannot add, change or delete data.
+- **Dashboard:** task counts and a chart by status.
+- **Export:** download all tasks as Excel or CSV.
+- **Database Explorer:** view any table. Chat history is saved in the database.
+
+The app creates an empty `my_tasks.db` on first run. To add sample tasks, start the app
+once and then run:
+
+```bash
+python -c "import sqlite3; c=sqlite3.connect('my_tasks.db'); c.executemany('INSERT INTO tasks(title,status) VALUES(?,?)',[('Send invoice','pending'),('Check stock','in_progress'),('Sales report','completed')]); c.commit()"
+```
+
 ## Single-purpose agents (learning steps)
 
 | File | Agent |
@@ -63,7 +81,8 @@ which arguments it needs.
 - **LangGraph** – memory checkpointer
 - **LLMs** – Groq-hosted model, Google Gemini, GPT-4o-mini (OpenRouter)
 - **RAG** – PDF loader, text splitter, Gemini embeddings, in-memory vector store
-- **Streamlit** – chat interface for the RAG assistant
+- **Streamlit** – interface for the RAG assistant and TaskBot
+- **SQLite, pandas** – TaskBot database, dashboard and export
 - **REST APIs** – Open-Meteo (weather), Serper (Google search)
 
 ## Setup
@@ -84,6 +103,7 @@ listed in `.gitignore`, so keys are never committed.
 ```bash
 python multi_tool_agent.py   # main agent - type quit / exit / bye to stop
 streamlit run rag_agent.py   # Agentic RAG assistant - opens in the browser
+streamlit run sql_agent.py   # TaskBot - opens in the browser
 python weather_agent.py
 python search_agent.py
 python math_agent.py
