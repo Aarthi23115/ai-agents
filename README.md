@@ -19,6 +19,21 @@ question**, for example *"What's the weather in Hyderabad and what is 25 × 4?"*
 It also remembers earlier messages in the same chat (LangGraph `MemorySaver`
 checkpointer with a `thread_id`).
 
+## Agentic RAG Assistant: `rag_agent.py`
+
+A **Streamlit** app to chat with your own PDF documents:
+
+1. Upload one or more PDF files.
+2. The text is split into overlapping chunks (1000 characters, 200 overlap), turned
+   into embeddings and stored in an in-memory vector store.
+3. The agent calls its `retrieve_context` tool to find the 4 most relevant chunks.
+4. It is instructed to answer only from those chunks, and to say *"I don't know"*
+   when the answer is not in the documents.
+
+It also remembers earlier questions in the same chat. Uploaded PDFs stay in a local
+`doc_files/` folder, which git ignores; their text is sent to the embedding and LLM
+APIs to answer questions.
+
 ## Single-purpose agents (learning steps)
 
 | File | Agent |
@@ -47,6 +62,8 @@ which arguments it needs.
 - **LangChain** – `create_agent`, `@tool`
 - **LangGraph** – memory checkpointer
 - **LLMs** – Groq-hosted model, Google Gemini, GPT-4o-mini (OpenRouter)
+- **RAG** – PDF loader, text splitter, Gemini embeddings, in-memory vector store
+- **Streamlit** – chat interface for the RAG assistant
 - **REST APIs** – Open-Meteo (weather), Serper (Google search)
 
 ## Setup
@@ -66,6 +83,7 @@ listed in `.gitignore`, so keys are never committed.
 
 ```bash
 python multi_tool_agent.py   # main agent - type quit / exit / bye to stop
+streamlit run rag_agent.py   # Agentic RAG assistant - opens in the browser
 python weather_agent.py
 python search_agent.py
 python math_agent.py
